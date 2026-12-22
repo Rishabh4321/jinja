@@ -1495,6 +1495,46 @@ in the environment is set to):
     {{ "[{}]".format(page.title) if page.title }}
 
 
+Operator Precedence
+~~~~~~~~~~~~~~~~~~~
+
+When operators are mixed in an expression, they bind in the following order,
+from highest to lowest precedence:
+
+- ``.`` / ``[]`` / ``()``
+- unary ``+`` / ``-``
+- ``|`` filters and ``is`` tests
+- ``**``
+- ``*`` / ``/`` / ``//`` / ``%``
+- ``~``
+- ``+`` / ``-``
+- comparisons: ``==``, ``!=``, ``<``, ``>``, ``<=``, ``>=``, ``in``, ``not in``
+- ``not``
+- ``and``
+- ``or``
+- conditional expression (``a if b else c``)
+
+For example, the filter in ``{{ 1 + "2" | int }}`` is applied before the
+addition, so the result is ``3``, and ``{{ [1, 2] | length > 0 }}`` first
+applies the ``length`` filter, then compares.
+
+There are some differences from Python's precedence:
+
+- The power operator is left-associative. ``{{ 2**3**2 }}`` is ``(2**3)**2``,
+  giving ``64``, where Python would evaluate ``2**(3**2)``.
+- A unary sign binds more tightly than ``**``. ``{{ -2**2 }}`` is ``(-2)**2``,
+  giving ``4``, where Python would give ``-(2**2)``.
+- ``is`` is not a comparison. It applies a test with higher precedence than
+  any comparison, so ``{{ [1, 2] | length > 0 is true }}`` means
+  ``[1, 2] | length > (0 is true)``, comparing the length against the result
+  of the test. Write ``{{ ([1, 2] | length > 0) is true }}`` to apply the
+  test to the whole comparison.
+
+Comparisons can be chained as in Python: ``{{ 1 < 2 < 3 }}`` is ``true``.
+``and``, ``or`` and the binary arithmetic operators are left-associative,
+while the conditional expression is right-associative.
+
+
 .. _python-methods:
 
 Python Methods
